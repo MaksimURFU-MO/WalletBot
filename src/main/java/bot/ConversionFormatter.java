@@ -19,12 +19,16 @@ public class ConversionFormatter {
     private static final DateTimeFormatter DATE =
             DateTimeFormatter.ofPattern("dd.MM.yyyy").withZone(ZoneId.of("Europe/Moscow"));
 
+    private static final DecimalFormatSymbols SYMBOLS = new DecimalFormatSymbols(Locale.ROOT);
+
+    static {
+        SYMBOLS.setGroupingSeparator(' ');
+        SYMBOLS.setDecimalSeparator(',');
+    }
+
     private static DecimalFormat format(int decimals, boolean keepTrailingZeros) {
-        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.ROOT);
-        symbols.setGroupingSeparator(' ');
-        symbols.setDecimalSeparator(',');
         String fraction = (keepTrailingZeros ? "0" : "#").repeat(decimals);
-        DecimalFormat f = new DecimalFormat("#,##0" + (decimals > 0 ? "." + fraction : ""), symbols);
+        DecimalFormat f = new DecimalFormat("#,##0" + (decimals > 0 ? "." + fraction : ""),SYMBOLS);
         f.setRoundingMode(RoundingMode.HALF_UP);
         return f;
     }
