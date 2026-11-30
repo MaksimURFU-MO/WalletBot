@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
+import java.util.Optional;
 
 public class CbrApiClient implements RateSource {
 
@@ -49,48 +50,52 @@ public class CbrApiClient implements RateSource {
     @Override
     public Map<Currency, Rate> fetch(LocalDate date) throws CurrencyException {
         if (date == null || !date.isBefore(LocalDate.now())) {
-            return sendAndParse(uri);
+            return load(uri).orElseThrow(() ->
+                    new CurrencyException(Reason.SOURCE_UNAVAILABLE, "ЦБ вернул статус 404"));
         }
 
-        // Ищем ближайший рабочий день (в праздники и выходные архив ЦБ возвращает 404)
+        // В выходные и праздники архив ЦБ может не иметь файла за этот день (404):
+        // берём ближайший предыдущий день, за который файл есть.
         for (int i = 0; i <= MAX_FALLBACK_DAYS; i++) {
-            LocalDate candidate = date.minusDays(i);
-            URI archiveUri = URI.create(String.format(ARCHIVE_TEMPLATE, candidate.format(ARCHIVE_FORMAT)));
-            try {
-                return sendAndParse(archiveUri);
-            } catch (NotFoundArchiveException ignored) {
-                // пробуем предыдущий день
+            Optional<Map<Currency, Rate>> rates = load(archiveUri(date.minusDays(i)));
+            if (rates.isPresent()) {
+                return rates.get();
             }
         }
         throw new CurrencyException(Reason.SOURCE_UNAVAILABLE, "Архив курсов на дату " + date + " не найден");
     }
 
-    private Map<Currency, Rate> sendAndParse(URI targetUri) throws CurrencyException {
-        HttpRequest request = HttpRequest.newBuilder(targetUri)
+    private static URI archiveUri(LocalDate date) {
+        return URI.create(String.format(ARCHIVE_TEMPLATE, date.format(ARCHIVE_FORMAT)));
+    }
+
+    /**
+     * Пустой Optional значит «по этому адресу данных нет» (404). Любой другой сбой это исключение.
+     */
+    private Optional<Map<Currency, Rate>> load(URI target) throws CurrencyException {
+        HttpResponse<String> response = send(target);
+        int status = response.statusCode();
+        if (status == 404) {
+            return Optional.empty();
+        }
+        if (status != 200) {
+            throw new CurrencyException(Reason.SOURCE_UNAVAILABLE, "ЦБ вернул статус " + status);
+        }
+        return Optional.of(parser.parse(response.body()));
+    }
+
+    private HttpResponse<String> send(URI target) throws CurrencyException {
+        HttpRequest request = HttpRequest.newBuilder(target)
                 .timeout(TIMEOUT)
                 .GET()
                 .build();
         try {
-            HttpResponse<String> response =
-                    httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (response.statusCode() == 404 && !targetUri.equals(uri)) {
-                throw new NotFoundArchiveException();
-            }
-            if (response.statusCode() != 200) {
-                throw new CurrencyException(
-                        Reason.SOURCE_UNAVAILABLE,
-                        "ЦБ вернул статус " + response.statusCode()
-                );
-            }
-            return parser.parse(response.body());
+            return httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new CurrencyException(Reason.SOURCE_UNAVAILABLE, "Ошибка сети при обращении к ЦБ", e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new CurrencyException(Reason.SOURCE_UNAVAILABLE, "Запрос к ЦБ прерван", e);
         }
-    }
-
-    private static final class NotFoundArchiveException extends RuntimeException {
     }
 }

@@ -7,7 +7,6 @@ import service.CurrencyService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 public class RateMessageHandler {
@@ -15,8 +14,6 @@ public class RateMessageHandler {
     private static final String HELP =
             "Не понял команду. Введи код валюты (например, USD), запрос на конвертацию (например, 100 USD RUB) " +
                     "или курс на дату (например, курс евро на 1 января 2026).";
-
-    private static final DateTimeFormatter DISPLAY_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     private final CurrencyService currencyService;
     private final ConversionFormatter formatter = new ConversionFormatter();
@@ -55,8 +52,8 @@ public class RateMessageHandler {
             return String.format("Курс %s (%s) на %s (фактическая дата ЦБ: %s): %s руб. за %d ед.",
                     rate.code(),
                     rate.name(),
-                    req.date().format(DISPLAY_DATE),
-                    rate.date(),
+                    formatter.date(req.date()),
+                    formatter.date(rate.date()),
                     rate.value().toPlainString(),
                     rate.nominal());
         } catch (CurrencyException e) {

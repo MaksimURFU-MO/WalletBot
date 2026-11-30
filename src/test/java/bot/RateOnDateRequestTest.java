@@ -28,6 +28,11 @@ class RateOnDateRequestTest {
     }
 
     @Test
+    void rejectsNonexistentDayInDotFormat() {
+        assertRejected("курс usd 31.02.2026");
+        assertRejected("курс usd 29.02.2026");
+    }
+    @Test
     void parsesDotDateWithoutLeadingZeros() {
         assertEquals(LocalDate.of(2026, 2, 1), ok("курс usd 1.2.2026").date());
     }
