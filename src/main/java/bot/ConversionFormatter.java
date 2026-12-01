@@ -7,17 +7,17 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import java.util.Locale;
 
-/**
- * Превращает числа в красивый текст для чата: пробелы между тысячами, запятая вместо точки.
- */
 public class ConversionFormatter {
 
-    private static final DateTimeFormatter DATE =
-            DateTimeFormatter.ofPattern("dd.MM.yyyy").withZone(ZoneId.of("Europe/Moscow"));
+    private static final DecimalFormatSymbols SYMBOLS = new DecimalFormatSymbols(Locale.ROOT);
+
+    static {
+        SYMBOLS.setGroupingSeparator(' ');
+        SYMBOLS.setDecimalSeparator(',');
+    }
 
     private static final DecimalFormatSymbols SYMBOLS = new DecimalFormatSymbols(Locale.ROOT);
 
@@ -33,24 +33,25 @@ public class ConversionFormatter {
         return f;
     }
 
-    /** Сумма: 2 знака, но если результат меньше единицы, показываем 4, чтобы не терять точность. */
     public String money(BigDecimal value) {
         boolean tiny = value.signum() != 0 && value.abs().compareTo(BigDecimal.ONE) < 0;
         return format(tiny ? 4 : 2, true).format(value);
     }
 
-    /** Введённая пользователем сумма: без лишних нулей (100, а не 100,00). */
     public String amount(BigDecimal value) {
         return format(4, false).format(value);
     }
 
-    /** Курс: 4 знака, как в данных ЦБ. */
     public String rate(BigDecimal value) {
         return format(4, true).format(value);
     }
 
     public String date(Instant instant) {
-        return DATE.format(instant);
+        return DateFormats.DISPLAY_MOSCOW.format(instant);
+    }
+
+    public String date(LocalDate date) {
+        return DateFormats.DISPLAY.format(date);
     }
 
     public String conversion(BigDecimal amount, Currency from, Currency to, BigDecimal result, Instant date) {
