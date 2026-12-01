@@ -21,7 +21,7 @@ public class ConversionFormatter {
 
     private static DecimalFormat format(int decimals, boolean keepTrailingZeros) {
         String fraction = (keepTrailingZeros ? "0" : "#").repeat(decimals);
-        DecimalFormat f = new DecimalFormat("#,##0" + (decimals > 0 ? "." + fraction : ""), SYMBOLS);
+        DecimalFormat f = new DecimalFormat("#,##0" + (decimals > 0 ? "." + fraction : ""),SYMBOLS);
         f.setRoundingMode(RoundingMode.HALF_UP);
         return f;
     }

@@ -41,7 +41,6 @@ class RateOnDateRequestTest {
     void parsesIsoDate() {
         assertEquals(LocalDate.of(2026, 11, 14), ok("курс usd 2026-11-14").date());
     }
-
     @Test
     void parsesDateWithWords() {
         RateOnDateRequest r = ok("курс евро на 1 января 2026");
