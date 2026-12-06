@@ -19,12 +19,6 @@ public class ConversionFormatter {
         SYMBOLS.setDecimalSeparator(',');
     }
 
-    private static final DecimalFormatSymbols SYMBOLS = new DecimalFormatSymbols(Locale.ROOT);
-
-    static {
-        SYMBOLS.setGroupingSeparator(' ');
-        SYMBOLS.setDecimalSeparator(',');
-    }
 
     private static DecimalFormat format(int decimals, boolean keepTrailingZeros) {
         String fraction = (keepTrailingZeros ? "0" : "#").repeat(decimals);
