@@ -42,11 +42,26 @@ public class CurrencyBot extends TelegramLongPollingBot {
         ReplyKeyboardMarkup keyboardMarkup = new ReplyKeyboardMarkup();
         keyboardMarkup.setResizeKeyboard(true);
         List<KeyboardRow> keyboard = new ArrayList<>();
-        KeyboardRow row = new KeyboardRow();
-        row.add("USD");
-        row.add("EUR");
-        row.add("CNY");
-        keyboard.add(row);
+        KeyboardRow row1 = new KeyboardRow();
+        row1.add("USD");
+        row1.add("EUR");
+        row1.add("CNY");
+        keyboard.add(row1);
+
+        // Второй ряд кнопок
+        KeyboardRow row2 = new KeyboardRow();
+        row2.add("GBP");
+        row2.add("JPY");
+        row2.add("CHF");
+        keyboard.add(row2);
+
+        // Третий ряд кнопок
+        KeyboardRow row3 = new KeyboardRow();
+        row3.add("KZT");
+        row3.add("TRY");
+        row3.add("CAD"); // Канадский доллар
+        keyboard.add(row3); // В этом ряду будет 2 кнопки
+
         keyboardMarkup.setKeyboard(keyboard);
         message.setReplyMarkup(keyboardMarkup);
 
