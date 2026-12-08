@@ -29,7 +29,7 @@ public class CurrencyBot extends TelegramLongPollingBot {
             if (messageText.equalsIgnoreCase("/start")) {
                 sendStartMessage(chatId);
             } else {
-                sendMessage(chatId, handler.handle(messageText));
+                sendMessage(chatId, handler.handle(chatId, messageText));
             }
         }
     }
@@ -37,30 +37,40 @@ public class CurrencyBot extends TelegramLongPollingBot {
     private void sendStartMessage(long chatId) {
         SendMessage message = new SendMessage();
         message.setChatId(String.valueOf(chatId));
-        message.setText("Привет! Я бот для курсов валют. Выбери валюту ниже или напиши запрос, например:\n100 USD RUB\n50 EUR в CNY");
+        message.setText("""
+                Привет! Я бот для курсов валют. Выбери валюту ниже или напиши запрос, например:
+                • 100 USD RUB
+                • курс евро на 1 января 2026
+                • следи за долларом и юанем — а затем нажми «⭐ Избранные курсы»""");
 
         ReplyKeyboardMarkup keyboardMarkup = new ReplyKeyboardMarkup();
         keyboardMarkup.setResizeKeyboard(true);
         List<KeyboardRow> keyboard = new ArrayList<>();
+
+        KeyboardRow favoritesRow = new KeyboardRow();
+        favoritesRow.add("⭐ Избранные курсы");
+        keyboard.add(favoritesRow);
+
+        // Первый ряд валют
         KeyboardRow row1 = new KeyboardRow();
         row1.add("USD");
         row1.add("EUR");
         row1.add("CNY");
         keyboard.add(row1);
 
-        // Второй ряд кнопок
+        // Второй ряд валют
         KeyboardRow row2 = new KeyboardRow();
         row2.add("GBP");
         row2.add("JPY");
         row2.add("CHF");
         keyboard.add(row2);
 
-        // Третий ряд кнопок
+        // Третий ряд валют
         KeyboardRow row3 = new KeyboardRow();
         row3.add("KZT");
         row3.add("TRY");
-        row3.add("CAD"); // Канадский доллар
-        keyboard.add(row3); // В этом ряду будет 2 кнопки
+        row3.add("CAD");
+        keyboard.add(row3);
 
         keyboardMarkup.setKeyboard(keyboard);
         message.setReplyMarkup(keyboardMarkup);
