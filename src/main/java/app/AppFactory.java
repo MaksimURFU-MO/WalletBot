@@ -8,6 +8,7 @@ import service.CbrCurrencyService;
 import service.CurrencyService;
 import service.FavoritesRepository;
 import service.FileFavoritesRepository;
+import service.FileWalletRepository;
 
 import java.nio.file.Path;
 import java.time.Duration;
@@ -25,6 +26,6 @@ public final class AppFactory {
         RateSource cachedSource = new CachedRateSource(apiClient, CACHE_TTL);
         CurrencyService service = new CbrCurrencyService(cachedSource);
         FavoritesRepository favorites = new FileFavoritesRepository(FAVORITES_FILE);
-        return new RateMessageHandler(service, favorites);
+        return new RateMessageHandler(service, favorites, new FileWalletRepository(Path.of("data", "wallets.txt")));
     }
 }
