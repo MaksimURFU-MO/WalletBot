@@ -38,10 +38,12 @@ public class CurrencyBot extends TelegramLongPollingBot {
         SendMessage message = new SendMessage();
         message.setChatId(String.valueOf(chatId));
         message.setText("""
-                Привет! Я бот для курсов валют. Выбери валюту ниже или напиши запрос, например:
+                Привет! Я WalletBot, бот для курсов валют и валютного кошелька. Выбери валюту ниже или напиши запрос, например:
                 • 100 USD RUB
                 • курс евро на 1 января 2026
-                • следи за долларом и юанем — а затем нажми «⭐ Избранные курсы»""");
+                • следи за долларом и юанем — а затем нажми «⭐ Избранные курсы»
+                • у меня 100 USD, 20 EUR, 5000 RUB — сохранить и проанализировать кошелёк
+                • кошелёк — посмотреть прогноз; очистить кошелёк — удалить суммы""");
 
         ReplyKeyboardMarkup keyboardMarkup = new ReplyKeyboardMarkup();
         keyboardMarkup.setResizeKeyboard(true);
@@ -50,6 +52,10 @@ public class CurrencyBot extends TelegramLongPollingBot {
         KeyboardRow favoritesRow = new KeyboardRow();
         favoritesRow.add("⭐ Избранные курсы");
         keyboard.add(favoritesRow);
+
+        KeyboardRow walletRow = new KeyboardRow();
+        walletRow.add("💰 Кошелёк");
+        keyboard.add(walletRow);
 
         // Первый ряд валют
         KeyboardRow row1 = new KeyboardRow();
@@ -85,11 +91,21 @@ public class CurrencyBot extends TelegramLongPollingBot {
     private void sendMessage(long chatId, String text) {
         SendMessage message = new SendMessage();
         message.setChatId(String.valueOf(chatId));
-        message.setText(text);
-        try {
-            execute(message);
-        } catch (TelegramApiException e) {
-            e.printStackTrace();
+        for (int start = 0; start < text.length();) {
+            int end = Math.min(start + 4000, text.length());
+            if (end < text.length()) {
+                int newline = text.lastIndexOf('\n', end);
+                if (newline > start) end = newline + 1;
+                else if (Character.isHighSurrogate(text.charAt(end - 1))) end--;
+            }
+            message.setText(text.substring(start, end));
+            try {
+                execute(message);
+            } catch (TelegramApiException e) {
+                e.printStackTrace();
+                return;
+            }
+            start = end;
         }
     }
 
