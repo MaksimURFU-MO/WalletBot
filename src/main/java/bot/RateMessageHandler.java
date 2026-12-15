@@ -6,6 +6,9 @@ import service.CurrencyException;
 import service.CurrencyService;
 import service.FavoritesRepository;
 import service.InMemoryFavoritesRepository;
+import service.WalletRepository;
+import service.InMemoryWalletRepository;
+import service.WalletService;
 import java.util.Locale;
 
 import java.math.BigDecimal;
@@ -20,13 +23,15 @@ public class RateMessageHandler {
 
     private static final String HELP =
             "Не понял команду. Введи код валюты (например, USD), запрос на конвертацию (например, 100 USD RUB), " +
-                    "курс на дату (например, курс евро на 1 января 2026) или настрой избранное (например, следи за долларом и юанем).";
+                    "курс на дату (например, курс евро на 1 января 2026) или настрой избранное (например, следи за долларом и юанем). " +
+                    "Кошелёк: у меня 100 USD, 20 EUR, 5000 RUB; посмотреть — кошелёк.";
 
     private static final Set<String> FAVORITES_RATE_COMMANDS = Set.of(
             "курс",
             "избранные курсы",
             "⭐ избранные курсы"
     );
+    private final WalletMessageHandler walletHandler;
     private final CurrencyService currencyService;
     private final FavoritesRepository favoritesRepository;
     private final ConversionFormatter formatter = new ConversionFormatter();
@@ -36,6 +41,12 @@ public class RateMessageHandler {
     }
 
     public RateMessageHandler(CurrencyService currencyService, FavoritesRepository favoritesRepository) {
+        this(currencyService, favoritesRepository, new InMemoryWalletRepository());
+    }
+
+    public RateMessageHandler(CurrencyService currencyService, FavoritesRepository favoritesRepository,
+                              WalletRepository walletRepository) {
+        this.walletHandler = new WalletMessageHandler(walletRepository, new WalletService(currencyService));
         this.currencyService = currencyService;
         this.favoritesRepository = favoritesRepository;
     }
@@ -46,6 +57,9 @@ public class RateMessageHandler {
 
     public String handle(long chatId, String text) {
         String input = text == null ? "" : text.trim();
+
+        String walletAnswer = walletHandler.handle(chatId, input);
+        if (walletAnswer != null) return walletAnswer;
 
         Optional<FavoritesRequest> favoritesRequest = FavoritesRequest.parse(input);
         if (favoritesRequest.isPresent()) {

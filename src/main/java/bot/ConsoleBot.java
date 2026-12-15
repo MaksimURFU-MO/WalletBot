@@ -13,7 +13,7 @@ public class ConsoleBot implements BotRunner {
     @Override
     public void run() {
         System.out.println("Консольный бот курсов валют.");
-        System.out.println("Введи код валюты (например, USD) или конвертацию (например, 100 USD RUB). Для выхода: exit");
+        System.out.println("Введи код валюты (например, USD) или конвертацию (например, 100 USD RUB). Кошелёк: у меня 100 USD, 20 EUR, 5000 RUB. Для выхода: exit");
 
         try (Scanner scanner = new Scanner(System.in)) {
             while (true) {
